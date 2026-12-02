@@ -47,6 +47,9 @@ current=/var/www/enarm-contraste/site-current
 api_current=/var/www/enarm-contraste/api-current
 config=/etc/nginx/sites-available/enarm.musel.dev
 backup="${config}.backup-$(date -u +%Y%m%dT%H%M%S)"
+sudo -n touch /var/www/enarm-contraste/.deploy.lock
+exec 9< /var/www/enarm-contraste/.deploy.lock
+flock -w 120 9
 if [[ -e "$current" && ! -L "$current" ]]; then
   echo 'Refusing to replace a current path that is not a symbolic link.' >&2
   exit 1

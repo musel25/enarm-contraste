@@ -9,7 +9,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -29,3 +29,44 @@ jobs:
       - run: uv sync --locked
       - run: npx playwright install --with-deps chromium
       - run: npm run check
+      - name: Package the checked release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'musel25/enarm-contraste'
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > dist/version.txt
+          tar -cf "$RUNNER_TEMP/enarm-release.tar" dist dist-server
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'musel25/enarm-contraste'
+        with:
+          name: enarm-release
+          path: ${{ runner.temp }}/enarm-release.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'musel25/enarm-contraste'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://enarm.musel.dev/
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: enarm-release
+          path: ${{ runner.temp }}
+      - name: Publish to the VPS
+        env:
+          ENARM_DEPLOY_KEY: ${{ secrets.ENARM_DEPLOY_KEY }}
+          ENARM_DEPLOY_HOST: ${{ vars.ENARM_DEPLOY_HOST }}
+          ENARM_DEPLOY_KNOWN_HOSTS: ${{ vars.ENARM_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$ENARM_DEPLOY_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$ENARM_DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          { printf '%s\n' "$GITHUB_SHA"; cat "$RUNNER_TEMP/enarm-release.tar"; } |
+            ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+              -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+              -i "$ssh_dir/key" -l enarm-ci -- "$ENARM_DEPLOY_HOST"

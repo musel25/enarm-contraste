@@ -6,7 +6,17 @@ La interfaz se publica por SSH en el VPS existente, con el alias local `my-vps`.
 
 El registro DNS `enarm A 145.241.168.188`, TTL 60, se añadió con Chrome MCP en la cuenta Vercel del usuario. Se verificó en el servidor DNS autoritativo y en 1.1.1.1.
 
-## Publicar
+## Publicación automática
+
+GitHub Actions ejecuta `check` al subir una rama o abrir una solicitud de cambio. Después de una fusión a `main`, el trabajo `deploy` publica los archivos del mismo trabajo `check` en `enarm.musel.dev`. El trabajo solo se ejecuta en el repositorio principal y con el entorno `production`, que solo admite la rama `main`.
+
+El VPS verifica el commit, hace una copia de SQLite y cambia los enlaces `site-current` y `api-current`. Si falla la comprobación de API o versión, restaura ambos enlaces y reinicia el servicio con la versión anterior. Confirma la publicación en [Actions](https://github.com/musel25/enarm-contraste/actions) y compara [la versión publicada](https://enarm.musel.dev/version.txt) con el commit de `main`.
+
+El entorno `production` usa el secreto `ENARM_DEPLOY_KEY` y las variables `ENARM_DEPLOY_HOST` y `ENARM_DEPLOY_KNOWN_HOSTS`. El usuario SSH `enarm-ci` solo ejecuta el comando `sudo -n /usr/local/sbin/enarm-ci-publish`. El propietario instala ese comando como `root` desde [deploy/ci-publish.sh](../deploy/ci-publish.sh). Una modificación al comando requiere actualizar la copia instalada en el VPS. La publicación automática usa la configuración de nginx y systemd ya instalada.
+
+## Publicación manual
+
+Usa este proceso para recuperar una publicación o aplicar cambios autorizados a la configuración de nginx o systemd.
 
 Requisitos locales: las versiones de Node y Python fijadas en el repositorio, npm, uv 0.8.22, Chromium de Playwright, SSH y rsync. Se puede usar Chrome mediante `CHROME_PATH`. El usuario SSH debe poder ejecutar nginx, instalar archivos en `/var/www` y recargar nginx con `sudo -n`.
 
@@ -51,7 +61,7 @@ La aplicación usa un fragmento para elegir el eje. Por ejemplo: `https://enarm.
 
 ## Recuperar una versión
 
-El script conserva las versiones previas. Para volver a una versión independiente, el operador debe elegir el directorio exacto de `releases`, crear `site-current.next` hacia ese directorio y moverlo sobre `site-current` con `mv -Tf`. No hace falta cambiar nginx si la ubicación de la aplicación sigue igual.
+Las publicaciones conservan las versiones previas. Para recuperar una versión, el operador debe elegir los directorios del sitio y la API del mismo commit en `releases`. Actualiza `api-current` y `site-current` mediante enlaces temporales y `mv -Tf`. Reinicia `enarm-progress.service` y comprueba `/api/health` y `/version.txt`.
 
 ## Comentarios y progreso
 
