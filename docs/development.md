@@ -65,7 +65,7 @@ npm run test:browser:preview
 
 Use one topic branch per repair or feature. Preserve unrelated edits. Run checks appropriate to each unit before its commit. Push each commit. Run `npm run check` before final review. Submit a pull request with behavior changes and check results.
 
-The CI workflow runs on pushes and pull requests. Repository administrators can require its `check` job in branch protection. The workflow file alone does not configure branch protection.
+The CI workflow runs on pushes and pull requests. The `main` branch requires a pull request and a passing `check` job. Ask the repository owner to review and merge collaborator changes. After the merge, the `deploy` job publishes the checked build to the VPS. See the [deployment guide](deployment.md).
 
 ## Plans and source material
 

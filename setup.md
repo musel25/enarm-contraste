@@ -9,6 +9,12 @@ Si solo quieres estudiar, abre [ENARM Contraste](https://enarm.musel.dev/) en el
 
 3. Para preparar o ejecutar la aplicación local, sigue la [guía de desarrollo](docs/development.md).
 
+## Enviar cambios
+
+1. Acepta la invitación al repositorio con tu propia cuenta de GitHub. Si usas GitHub CLI, comprueba la cuenta con `gh auth status`. Usa `gh auth login` si necesitas iniciar sesión.
+2. Pide al agente que siga [AGENTS.md](AGENTS.md). Debe actualizar `main`, crear una rama para el cambio, ejecutar las pruebas, subir la rama y abrir una solicitud de cambio a `main`.
+3. Pide al propietario del repositorio que revise y fusione la solicitud cuando pase la comprobación `check`. GitHub Actions publica el cambio en el VPS después de la fusión. Revisa el trabajo `deploy` en [Actions](https://github.com/musel25/enarm-contraste/actions).
+
 ## Herramientas MCP
 
 - **Context7** para consultar documentación de bibliotecas al trabajar con el código. Es la primera herramienta que conviene añadir para ese trabajo. [Configuración de Context7 para Antigravity](https://context7.com/docs/resources/all-clients#remote-server-connection-5)
