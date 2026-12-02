@@ -102,6 +102,8 @@ Los PDF, los mazos originales y la extracción bruta no se publican. La [nota de
 
 ## Desarrollo
 
+Si acabas de clonar el repositorio y vas a usar T3 Code con Antigravity, abre la [guía de configuración del agente](setup.md).
+
 Requisitos: las versiones de Node y Python indicadas en `.node-version` y `.python-version`, npm y uv 0.8.22. La [guía de desarrollo](docs/development.md) explica la arquitectura, las pruebas aisladas y el flujo para agentes.
 
 ```sh

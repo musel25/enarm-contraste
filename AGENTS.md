@@ -4,6 +4,7 @@ Spanish clinical study application. React and TypeScript serve the UI. A Node/SQ
 
 ## Start here
 
+- When helping someone set up a fresh clone on a new computer, read [setup.md](setup.md) first. Use it to check T3 Code, Antigravity, and the tools needed for the task.
 - Use `README.md` for setup and product behavior.
 - Use `docs/development.md` for architecture, commands, and test isolation.
 - Use `docs/deployment.md` only when preparing an authorized deployment.
